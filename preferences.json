@@ -1,0 +1,752 @@
+[
+  {
+    "property": "mod.zen_link_menu.enabled",
+    "label": "Enable the link menu (hold the middle mouse button on a link)",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zen_link_menu.style",
+    "label": "Menu style",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "Radial (circle around the cursor)",
+        "value": "radial"
+      },
+      {
+        "label": "List (next to the cursor)",
+        "value": "list"
+      }
+    ],
+    "defaultValue": "radial"
+  },
+  {
+    "property": "mod.zen_link_menu.select",
+    "label": "How to choose an option",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "Release the button over an option",
+        "value": "release"
+      },
+      {
+        "label": "Keep the menu open, then click an option",
+        "value": "click"
+      }
+    ],
+    "defaultValue": "release"
+  },
+  {
+    "property": "mod.zen_link_menu.hold",
+    "label": "How long to hold before the menu appears",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "150 ms",
+        "value": "150"
+      },
+      {
+        "label": "200 ms",
+        "value": "200"
+      },
+      {
+        "label": "250 ms",
+        "value": "250"
+      },
+      {
+        "label": "300 ms (default)",
+        "value": "300"
+      },
+      {
+        "label": "400 ms",
+        "value": "400"
+      },
+      {
+        "label": "500 ms",
+        "value": "500"
+      },
+      {
+        "label": "750 ms",
+        "value": "750"
+      },
+      {
+        "label": "1000 ms",
+        "value": "1000"
+      }
+    ],
+    "defaultValue": "300"
+  },
+  {
+    "property": "mod.zen_link_menu.slot1",
+    "label": "Option 1 (radial: top, list: first row)",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "glance"
+  },
+  {
+    "property": "mod.zen_link_menu.slot2",
+    "label": "Option 2",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "little"
+  },
+  {
+    "property": "mod.zen_link_menu.slot3",
+    "label": "Option 3",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "splitcur"
+  },
+  {
+    "property": "mod.zen_link_menu.slot4",
+    "label": "Option 4",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "splitoth"
+  },
+  {
+    "property": "mod.zen_link_menu.slot5",
+    "label": "Option 5",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "tab"
+  },
+  {
+    "property": "mod.zen_link_menu.slot6",
+    "label": "Option 6",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "bgtab"
+  },
+  {
+    "property": "mod.zen_link_menu.slot7",
+    "label": "Option 7",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "window"
+  },
+  {
+    "property": "mod.zen_link_menu.slot8",
+    "label": "Option 8",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "private"
+  },
+  {
+    "property": "mod.zen_link_menu.slot9",
+    "label": "Option 9",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "copy"
+  },
+  {
+    "property": "mod.zen_link_menu.slot10",
+    "label": "Option 10",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "bookmark"
+  },
+  {
+    "property": "mod.zen_link_menu.slot11",
+    "label": "Option 11",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "space"
+  },
+  {
+    "property": "mod.zen_link_menu.slot12",
+    "label": "Option 12",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "(empty)",
+        "value": "none"
+      },
+      {
+        "label": "Open in Glance",
+        "value": "glance"
+      },
+      {
+        "label": "Open in Little Zen",
+        "value": "little"
+      },
+      {
+        "label": "Split view with current tab",
+        "value": "splitcur"
+      },
+      {
+        "label": "Split view with another tab (pick a tab)",
+        "value": "splitoth"
+      },
+      {
+        "label": "Open in new tab",
+        "value": "tab"
+      },
+      {
+        "label": "Open in background tab",
+        "value": "bgtab"
+      },
+      {
+        "label": "Open in new window",
+        "value": "window"
+      },
+      {
+        "label": "Open in private window",
+        "value": "private"
+      },
+      {
+        "label": "Copy link",
+        "value": "copy"
+      },
+      {
+        "label": "Bookmark link",
+        "value": "bookmark"
+      },
+      {
+        "label": "Open in another Space (pick a Space)",
+        "value": "space"
+      }
+    ],
+    "defaultValue": "none"
+  }
+]
