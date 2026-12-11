@@ -4,16 +4,26 @@
   "description": "Hold the middle mouse button on a link to get a menu next to the cursor: Glance, Little Zen, split view, new tab, private window, copy link and more. Radial or list style, fully configurable in the mod's settings.",
   "author": "Zedliminal",
   "homepage": "https://github.com/Zedliminal/zen-link-menu",
-  "version": "1.0.0",
+  "version": "1.0.5",
   "createdAt": "2026-12-10",
-  "updatedAt": "2026-12-10T12:00:00Z",
-  "fork": ["zen"],
-  "tags": ["Zen Browser", "Links", "Glance", "Split View", "Context Menu"],
+  "updatedAt": "2026-12-10T21:00:00Z",
+  "fork": [
+    "zen"
+  ],
+  "tags": [
+    "Zen Browser",
+    "Links",
+    "Glance",
+    "Split View",
+    "Context Menu"
+  ],
   "scripts": {
     "js/link-menu.uc.js": {
       "name": "Link Menu",
       "description": "Menu that appears when the middle mouse button is held on a link, plus the page-side actor that detects it.",
-      "include": ["chrome://browser/content/browser.xhtml"]
+      "include": [
+        "chrome://browser/content/browser.xhtml"
+      ]
     }
   }
 }

@@ -177,7 +177,8 @@
 
     getConfig() {
       const enabled = readPref(PREF + "enabled", true) && this.itemIds().length > 0;
-      const hold = clamp(Number(readPref(PREF + "hold", "300")) || 300, 100, 3000);
+      // Typed by the user, so accept things like " 450 " or "450ms"; anything unreadable falls back to 300.
+      const hold = clamp(Math.round(parseFloat(String(readPref(PREF + "hold", "300")).trim())) || 300, 100, 3000);
       return { enabled, hold };
     }
 

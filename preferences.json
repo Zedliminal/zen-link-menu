@@ -39,42 +39,9 @@
   },
   {
     "property": "mod.zen_link_menu.hold",
-    "label": "How long to hold before the menu appears",
-    "type": "dropdown",
-    "options": [
-      {
-        "label": "150 ms",
-        "value": "150"
-      },
-      {
-        "label": "200 ms",
-        "value": "200"
-      },
-      {
-        "label": "250 ms",
-        "value": "250"
-      },
-      {
-        "label": "300 ms (default)",
-        "value": "300"
-      },
-      {
-        "label": "400 ms",
-        "value": "400"
-      },
-      {
-        "label": "500 ms",
-        "value": "500"
-      },
-      {
-        "label": "750 ms",
-        "value": "750"
-      },
-      {
-        "label": "1000 ms",
-        "value": "1000"
-      }
-    ],
+    "label": "Hold time before the menu appears, in milliseconds (100 to 3000, default 300)",
+    "type": "string",
+    "placeholder": "300",
     "defaultValue": "300"
   },
   {

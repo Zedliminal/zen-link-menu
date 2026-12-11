@@ -24,7 +24,7 @@ Open **Zen Settings → Sine → Link Menu → settings (gear)**:
 
 - **Menu style** – *Radial* (a circle of icons around the cursor) or *List* (a panel next to the cursor)
 - **How to choose** – *Release the button over an option*, or *keep the menu open, then click an option*
-- **Hold time** – 150 ms to 1000 ms
+- **Hold time** – type a number of milliseconds (100 to 3000, default 300)
 - **Option 1–12** – pick which action goes in each position (radial: option 1 is at the top, then clockwise; list: top to bottom). Set a position to *(empty)* to hide it. An action used twice only shows once.
 
 Press **Esc** (or click outside the menu) to close it without doing anything.
