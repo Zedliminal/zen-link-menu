@@ -20,6 +20,7 @@ export class ZenLinkMenuParent extends JSWindowActorParent {
         case "LinkMenu:Config":
           return ctl.getConfig();
         case "LinkMenu:Open":
+          console.log("[ZenLinkMenu] opening menu for " + (msg.data && msg.data.url));
           ctl.open(this, browser, msg.data);
           break;
         case "LinkMenu:Move":

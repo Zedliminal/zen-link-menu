@@ -15,6 +15,19 @@ const PRESS_EVENTS = ["mousemove", "mouseup", "auxclick", "click", "dragstart", 
 export class ZenLinkMenuChild extends JSWindowActorChild {
   _press = null;
   _seq = 0;
+  _lastDownKey = "";
+
+  // Pages that were already open when the mod registered do not get the static
+  // "mousedown" listener, so also attach one by hand. The duplicate that fresh
+  // pages receive is ignored in _onDown.
+  actorCreated() {
+    try {
+      const win = this.contentWindow;
+      if (win) win.addEventListener("mousedown", this, true);
+    } catch (e) {
+      /* ignore */
+    }
+  }
 
   /* ---------------------------------------------------------------- events */
   handleEvent(event) {
@@ -54,10 +67,20 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
 
   didDestroy() {
     this._end();
+    try {
+      const win = this.contentWindow;
+      if (win) win.removeEventListener("mousedown", this, true);
+    } catch (e) {
+      /* the window is already gone */
+    }
   }
 
   /* ------------------------------------------------------------- mouse down */
   _onDown(event) {
+    // The same click can arrive through two listeners: handle it once.
+    const key = event.timeStamp + "|" + event.screenX + "|" + event.screenY + "|" + event.button;
+    if (key === this._lastDownKey) return;
+    this._lastDownKey = key;
     if (this._press) {
       // A leftover from an earlier press that never finished.
       this._end();
@@ -76,6 +99,7 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
     if (!win) return;
 
     const info = this._linkInfo(event);
+    console.log("[ZenLinkMenu] middle press: " + (info ? info.url : "not on a supported link"));
     if (!info) return;
 
     const press = {
@@ -101,10 +125,12 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
     try {
       cfg = await this.sendQuery("LinkMenu:Config");
     } catch (e) {
+      console.error("[ZenLinkMenu] could not read settings from the browser window:", e);
       cfg = null;
     }
     if (this._press !== press) return; // ended while we waited
     if (!cfg || !cfg.enabled) {
+      console.log("[ZenLinkMenu] menu is disabled or has no options (settings reply: " + JSON.stringify(cfg) + ")");
       this._end();
       return;
     }
@@ -122,6 +148,7 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
     press.timer = null;
     press.opened = true;
     const { info } = press;
+    console.log("[ZenLinkMenu] hold reached, asking the window to show the menu");
     this.sendAsyncMessage("LinkMenu:Open", {
       url: info.url,
       title: info.title,

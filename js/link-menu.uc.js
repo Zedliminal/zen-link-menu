@@ -990,6 +990,38 @@
   /* ====================================================================
    * Start
    * ==================================================================== */
+  // Make the page-side helper attach to tabs that were already open before it was registered.
+  function attachToOpenPages() {
+    const visit = (bc) => {
+      try {
+        const wg = bc.currentWindowGlobal;
+        if (wg) {
+          try {
+            wg.getActor(ACTOR_NAME).sendAsyncMessage("LinkMenu:Ping");
+          } catch (e) {
+            /* page type the helper does not cover (about:, etc.) */
+          }
+        }
+        for (const child of bc.children) visit(child);
+      } catch (e) {
+        /* ignore */
+      }
+    };
+    try {
+      for (const br of gBrowser.browsers) {
+        if (br.browsingContext) visit(br.browsingContext);
+      }
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
   window.gZenLinkMenu = new LinkMenu();
-  registerActor().catch((e) => console.error("[ZenLinkMenu] setup failed:", e));
+  registerActor()
+    .then(() => {
+      attachToOpenPages();
+      setTimeout(attachToOpenPages, 3000);
+      setTimeout(attachToOpenPages, 10000);
+    })
+    .catch((e) => console.error("[ZenLinkMenu] setup failed:", e));
 })();
