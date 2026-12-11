@@ -3,7 +3,7 @@
  * (window.gZenLinkMenu, created by js/link-menu.uc.js in each browser window).
  */
 
-export class LinkMenuParent extends JSWindowActorParent {
+export class ZenLinkMenuParent extends JSWindowActorParent {
   _controller() {
     const browser = this.browsingContext && this.browsingContext.top && this.browsingContext.top.embedderElement;
     const win = browser && browser.ownerGlobal;

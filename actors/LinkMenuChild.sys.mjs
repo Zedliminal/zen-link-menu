@@ -12,7 +12,7 @@ const ALLOWED_SCHEMES = new Set(["http:", "https:", "ftp:", "file:"]);
 const MOVE_CANCEL_PX = 14; // moving further than this before the hold time ends cancels the menu
 const PRESS_EVENTS = ["mousemove", "mouseup", "auxclick", "click", "dragstart", "contextmenu", "pagehide"];
 
-export class LinkMenuChild extends JSWindowActorChild {
+export class ZenLinkMenuChild extends JSWindowActorChild {
   _press = null;
   _seq = 0;
 
