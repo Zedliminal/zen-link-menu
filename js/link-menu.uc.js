@@ -158,6 +158,7 @@
       this._onKey = this._onKey.bind(this);
       this._onWinBlur = this._onWinBlur.bind(this);
       this._onAnyClose = this._onAnyClose.bind(this);
+      this._onResize = this._onResize.bind(this);
     }
 
     /* ---------------------------------------------------------- settings */
@@ -200,7 +201,13 @@
     open(actor, browser, data) {
       if (this.s) this.close();
       const ids = this.itemIds();
-      if (!ids.length || !data || !data.url) {
+      let okUrl = false;
+      try {
+        okUrl = !!data && ["http:", "https:", "ftp:", "file:"].includes(new URL(String(data.url)).protocol);
+      } catch (e) {
+        okUrl = false;
+      }
+      if (!ids.length || !okUrl) {
         try {
           actor.sendAsyncMessage("LinkMenu:Done");
         } catch (e) {
@@ -227,6 +234,9 @@
         select: readPref(PREF + "select", "release") === "click" ? "click" : "release",
         px,
         py,
+        openedAt: Date.now(),
+        winW: window.innerWidth,
+        winH: window.innerHeight,
         startX: px,
         startY: py,
         moved: false,
@@ -243,7 +253,7 @@
       this._build();
       window.addEventListener("keydown", this._onKey, true);
       window.addEventListener("blur", this._onWinBlur, true);
-      window.addEventListener("resize", this._onAnyClose, true);
+      window.addEventListener("resize", this._onResize, true);
       window.addEventListener("TabSelect", this._onAnyClose, true);
     }
 
@@ -253,7 +263,7 @@
       this.s = null;
       window.removeEventListener("keydown", this._onKey, true);
       window.removeEventListener("blur", this._onWinBlur, true);
-      window.removeEventListener("resize", this._onAnyClose, true);
+      window.removeEventListener("resize", this._onResize, true);
       window.removeEventListener("TabSelect", this._onAnyClose, true);
       const hadPicker = s.view === "picker";
       try {
@@ -292,11 +302,18 @@
     }
 
     _onWinBlur(e) {
-      if (e.target === window) this.close();
+      // Ignore a stray focus blip right as the menu appears.
+      if (e.target === window && this.s && Date.now() - this.s.openedAt > 300) this.close();
     }
 
     _onAnyClose() {
       this.close();
+    }
+
+    _onResize() {
+      const s = this.s;
+      // Only react to a real size change, not a stray resize notification.
+      if (s && (window.innerWidth !== s.winW || window.innerHeight !== s.winH)) this.close();
     }
 
     /* ----------------------------------------------------------- building */
@@ -960,6 +977,9 @@
         },
         allFrames: true,
         matches: ["*://*/*", "file:///*"],
+        // Newer Firefox/Zen refuse to load an actor into web pages unless it says it is safe.
+        // (The browser side below also re-checks everything the page sends.)
+        safeForUntrustedWebProcess: true,
       });
       console.log("[ZenLinkMenu] ready");
     } catch (e) {
