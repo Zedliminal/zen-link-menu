@@ -32,7 +32,7 @@ Press **Esc** (or click outside the menu) to close it without doing anything.
 ## Install
 
 1. Zen Settings → Sine → turn on **Allow unsafe JS** (this mod needs it) and restart if asked.
-2. In Sine, choose **Install from GitHub** and paste this repository's address.
+2. In Sine, choose **Install from GitHub** and paste this repository's address, `Zedliminal/zen-link-menu`.
 3. **Restart Zen** once after installing (the mod registers a small helper that watches for the middle-button hold).
 
 ## Troubleshooting
