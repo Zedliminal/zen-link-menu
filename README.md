@@ -1,8 +1,29 @@
-# Link Menu — a mod for Zen Browser
+<div align="center">
+
+# Link Menu
 
 Hold the **middle mouse button** on any link and a menu appears right at your cursor. Slide to an option and let go (or click it) — the link opens exactly how you chose.
 
 A quick middle click still works the normal way (opens the link in a background tab). The menu only appears when you **hold** the button for a moment (300 ms by default).
+
+<a href="https://zen-browser.app/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/heyitszenithyt/zen-browser-badges/fb14dcd72694b7176d141c774629df76af87514e/light/zen-badge-light.png" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/heyitszenithyt/zen-browser-badges/0f5b49cb097c80a21607c90b97cbca2752182c5b/dark/zen-badge-dark.png" />
+    <img alt="Made for Zen Browser" src="https://raw.githubusercontent.com/heyitszenithyt/zen-browser-badges/0f5b49cb097c80a21607c90b97cbca2752182c5b/dark/zen-badge-dark.png" width="150" />
+  </picture>
+</a>
+
+
+<p>
+  <a href="https://github.com/CosmoCreeper/Sine"><img src="https://img.shields.io/badge/Install%20With-Sine-f76f53?style=flat-square&labelColor=18181b" alt="Install With Sine" /></a>
+  <a href="https://github.com/Zedliminal/zen-link-menu/blob/main/LICENSE"><img src="https://img.shields.io/github/license/adam-adrian/zen-tab-archive?style=flat-square&color=f4f4f5&labelColor=18181b" alt="MIT License" /></a>
+</p>
+
+</div>
+
+> [!WARNING]
+> **Coded by AI.** All of the code in this repo is written by AI. So far I only manually review the design, behavior, UI, and UX.
 
 ## What the menu can do
 
