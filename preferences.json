@@ -1,9 +1,112 @@
 [
   {
     "property": "mod.zen_link_menu.enabled",
-    "label": "Enable the link menu (hold the middle mouse button on a link)",
+    "label": "Enable the link menu (hold the trigger button on a link)",
     "type": "checkbox",
     "defaultValue": true
+  },
+  {
+    "property": "mod.zen_link_menu.trigger",
+    "placeholder": false,
+    "label": "Open the menu by holding",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "Middle mouse button",
+        "value": "middle"
+      },
+      {
+        "label": "Left click",
+        "value": "left"
+      },
+      {
+        "label": "Right click",
+        "value": "right"
+      },
+      {
+        "label": "Custom",
+        "value": "custom"
+      }
+    ],
+    "defaultValue": "middle"
+  },
+  {
+    "property": "mod.zen_link_menu.trigger_button",
+    "placeholder": false,
+    "label": "Custom: mouse button",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "Left click",
+        "value": "left"
+      },
+      {
+        "label": "Middle mouse button",
+        "value": "middle"
+      },
+      {
+        "label": "Right click",
+        "value": "right"
+      }
+    ],
+    "defaultValue": "left",
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen_link_menu.trigger",
+          "value": "custom"
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zen_link_menu.trigger_ctrl",
+    "label": "Custom: hold Control",
+    "type": "checkbox",
+    "defaultValue": false,
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen_link_menu.trigger",
+          "value": "custom"
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zen_link_menu.trigger_alt",
+    "label": "Custom: hold Alt",
+    "type": "checkbox",
+    "defaultValue": true,
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen_link_menu.trigger",
+          "value": "custom"
+        }
+      }
+    ]
+  },
+  {
+    "property": "mod.zen_link_menu.trigger_shift",
+    "label": "Custom: hold Shift",
+    "type": "checkbox",
+    "defaultValue": false,
+    "conditions": [
+      {
+        "if": {
+          "property": "mod.zen_link_menu.trigger",
+          "value": "custom"
+        }
+      },
+      {
+        "not": {
+          "property": "mod.zen_link_menu.trigger_button",
+          "value": "right"
+        }
+      }
+    ],
+    "operator": "AND"
   },
   {
     "property": "mod.zen_link_menu.style",

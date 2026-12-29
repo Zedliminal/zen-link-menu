@@ -1,12 +1,12 @@
 {
   "id": "zen-link-menu",
   "name": "Link Menu",
-  "description": "Hold the middle mouse button on a link to get a menu next to the cursor: Glance, Little Zen, split view, new tab, private window, copy link and more. Radial or list style, fully configurable in the mod's settings.",
+  "description": "Hold a mouse button (middle by default) on a link to get a menu next to the cursor: Glance, Little Zen, split view, new tab, private window, copy link and more. Radial or list style, fully configurable in the mod's settings.",
   "author": "Zedliminal",
   "homepage": "https://github.com/Zedliminal/zen-link-menu",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "createdAt": "2026-12-10",
-  "updatedAt": "2026-12-10T21:00:00Z",
+  "updatedAt": "2026-12-29T14:00:00Z",
   "fork": [
     "zen"
   ],

@@ -2,9 +2,9 @@
 
 # Link Menu
 
-Hold the **middle mouse button** on any link and a menu appears right at your cursor. Slide to an option and let go (or click it) — the link opens exactly how you chose.
+Hold the **middle mouse button** (or the trigger you pick) on any link and a menu appears right at your cursor. Slide to an option and let go (or click it) — the link opens exactly how you chose.
 
-A quick middle click still works the normal way (opens the link in a background tab). The menu only appears when you **hold** the button for a moment (300 ms by default).
+A quick click still works the normal way. The menu only appears when you **hold** the button for a moment (300 ms by default).
 
 <a href="https://zen-browser.app/">
   <picture>
@@ -43,6 +43,8 @@ A quick middle click still works the normal way (opens the link in a background 
 
 Open **Zen Settings → Sine → Link Menu → settings (gear)**:
 
+- **Open the menu by holding** – *Middle mouse button* (default), *Left click*, *Right click*, or *Custom*
+- **Custom trigger** – pick Left, Middle or Right, and tick any of Control, Alt and Shift. Shift isn't offered with Right (Firefox reserves it), and some desktops grab certain modifier + drag combos. Side buttons aren't supported.
 - **Menu style** – *Radial* (a circle of icons around the cursor) or *List* (a panel next to the cursor)
 - **How to choose** – *Release the button over an option*, or *keep the menu open, then click an option*
 - **Hold time** – type a number of milliseconds (100 to 3000, default 300)
@@ -50,11 +52,14 @@ Open **Zen Settings → Sine → Link Menu → settings (gear)**:
 
 Press **Esc** (or click outside the menu) to close it without doing anything.
 
+> [!NOTE]
+> With a right-button trigger on Linux or macOS, the mod turns on `ui.context_menus.after_mouseup`, so context menus open when you release the button. Picking another trigger (or disabling the menu in its settings) restores it. If you uninstall the mod while using a right-button trigger, reset that pref in `about:config`.
+
 ## Install
 
 1. Zen Settings → Sine → turn on **Allow unsafe JS** (this mod needs it) and restart if asked.
 2. In Sine, choose **Install from GitHub** and paste this repository's address, `Zedliminal/zen-link-menu`.
-3. **Restart Zen** once after installing (the mod registers a small helper that watches for the middle-button hold).
+3. **Restart Zen** once after installing (the mod registers a small helper that watches for the button hold).
 
 ## Troubleshooting
 

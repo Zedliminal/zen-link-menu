@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name           Link Menu
-// @description    Hold the middle mouse button on a link to get a menu next to the cursor (Glance, Little Zen, split view, ...).
+// @description    Hold a mouse button (middle by default) on a link to get a menu next to the cursor (Glance, Little Zen, split view, ...).
 // @include        main
 // ==/UserScript==
 
@@ -17,6 +17,8 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   const PREF = "mod.zen_link_menu.";
+  const CONTEXT_PREF = "ui.context_menus.after_mouseup"; // Linux/macOS: context menu on release
+  const CONTEXT_MARK = PREF + "changed_context_menu"; // set while we are the ones who turned it on
   const SLOT_COUNT = 12;
   // Keep in sync with preferences.json
   const DEFAULT_SLOTS = [
@@ -148,6 +150,65 @@
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
   /* ====================================================================
+   * Trigger (which press opens the menu)
+   * ==================================================================== */
+  const BUTTONS = { left: 0, middle: 1, right: 2 };
+
+  function readTrigger() {
+    const choice = readPref(PREF + "trigger", "middle");
+    const custom = choice === "custom";
+    const name = custom ? readPref(PREF + "trigger_button", "left") : choice;
+    const button = Object.hasOwn(BUTTONS, name) ? BUTTONS[name] : custom ? 0 : 1;
+    return {
+      button,
+      ctrl: custom && readPref(PREF + "trigger_ctrl", false),
+      alt: custom && readPref(PREF + "trigger_alt", true),
+      // Firefox always shows its own menu on Shift+right-click, so Shift is
+      // ignored (and its checkbox hidden) with the right button.
+      shift: custom && button !== 2 && readPref(PREF + "trigger_shift", false),
+      meta: false,
+    };
+  }
+
+  // Linux and macOS open the context menu as soon as the right button goes down,
+  // which leaves no time to hold it. While the trigger uses the right button, ask
+  // for the menu on release, and undo that afterwards.
+  function syncContextMenuPref() {
+    try {
+      const p = Services.prefs;
+      const want = readPref(PREF + "enabled", true) && readTrigger().button === 2;
+      if (want && !p.getBoolPref(CONTEXT_PREF, false)) {
+        p.setBoolPref(CONTEXT_PREF, true);
+        p.setBoolPref(CONTEXT_MARK, true);
+      } else if (!want && p.getBoolPref(CONTEXT_MARK, false)) {
+        p.clearUserPref(CONTEXT_PREF);
+        p.clearUserPref(CONTEXT_MARK);
+      }
+    } catch (e) {
+      console.error("[ZenLinkMenu] could not update the context menu setting:", e);
+    }
+  }
+
+  // Sine draws checkboxes on the left. Put the custom modifier boxes on the right,
+  // in line with the dropdown above them.
+  function styleSettingsPage() {
+    const css = `@-moz-document url-prefix("about:preferences"), url-prefix("about:settings") {
+      .sineItemPreferenceCheckbox[id^="mod-zen_link_menu-trigger_"] {
+        flex-direction: row-reverse !important;
+        justify-content: space-between !important;
+        margin-inline-end: 0 !important;
+      }
+    }`;
+    try {
+      const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
+      const uri = Services.io.newURI("data:text/css;charset=utf-8," + encodeURIComponent(css));
+      if (!sss.sheetRegistered(uri, sss.USER_SHEET)) sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
+    } catch (e) {
+      console.error("[ZenLinkMenu] could not style the settings page:", e);
+    }
+  }
+
+  /* ====================================================================
    * The menu controller
    * ==================================================================== */
   class LinkMenu {
@@ -179,7 +240,7 @@
       const enabled = readPref(PREF + "enabled", true) && this.itemIds().length > 0;
       // Typed by the user, so accept things like " 450 " or "450ms"; anything unreadable falls back to 300.
       const hold = clamp(Math.round(parseFloat(String(readPref(PREF + "hold", "300")).trim())) || 300, 100, 3000);
-      return { enabled, hold };
+      return { enabled, hold, trigger: readTrigger() };
     }
 
     /* ------------------------------------------------------ coordinates */
@@ -242,6 +303,7 @@
         startY: py,
         moved: false,
         down: true,
+        button: [0, 1, 2].includes(data.button) ? data.button : 1, // the trigger button
         view: "menu",
         hot: null,
         lastUp: 0,
@@ -339,10 +401,10 @@
         if (!this.s) return;
         if (e.target && e.target.localName !== "input") e.preventDefault();
         e.stopPropagation();
-        // A press while we still think the middle button is down means it was
+        // A press while we still think the trigger button is down means it was
         // released somewhere we did not see: treat it as the release.
-        if (this.s.view === "menu" && this.s.down && e.button !== 1) {
-          this.onUp(1, e.clientX, e.clientY);
+        if (this.s.view === "menu" && this.s.down && e.button !== this.s.button) {
+          this.onUp(this.s.button, e.clientX, e.clientY);
         }
       });
       root.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -472,11 +534,11 @@
       s.lastUpBtn = button;
 
       if (s.view !== "menu") {
-        if (button === 1) s.down = false;
+        if (button === s.button) s.down = false;
         return;
       }
       const hit = this.hit(x, y);
-      if (button === 1 && s.down) {
+      if (button === s.button && s.down) {
         s.down = false;
         if (s.select === "release") {
           if (s.moved && hit !== null) this.choose(hit);
@@ -484,7 +546,7 @@
         }
         return; // "click" mode: the menu stays open
       }
-      if ((button === 0 || button === 1) && hit !== null) this.choose(hit);
+      if ((button === 0 || button === 1 || button === s.button) && hit !== null) this.choose(hit);
       else this.close();
     }
 
@@ -499,7 +561,7 @@
       const s = this.s;
       if (!s || s.browser !== browser || !data || !data.pt) return;
       const p = this.toChrome(browser, data.pt);
-      this.onUp(1, p.x, p.y);
+      this.onUp(s.button, p.x, p.y);
     }
 
     /* ------------------------------------------------------------ choosing */
@@ -631,9 +693,9 @@
     _onPickerUp(e) {
       const s = this.s;
       if (!s) return;
-      if (e.button === 1) s.down = false;
+      if (e.button === s.button) s.down = false;
       const row = e.target && e.target.closest ? e.target.closest(".zlm-row.pick") : null;
-      if (row && (e.button === 0 || e.button === 1)) {
+      if (row && (e.button === 0 || e.button === 1 || e.button === s.button)) {
         e.preventDefault();
         e.stopPropagation();
         this._pickRow(row);
@@ -1018,6 +1080,11 @@
   }
 
   window.gZenLinkMenu = new LinkMenu();
+  styleSettingsPage();
+  syncContextMenuPref();
+  const prefObserver = { observe: () => syncContextMenuPref() };
+  Services.prefs.addObserver(PREF, prefObserver);
+  window.addEventListener("unload", () => Services.prefs.removeObserver(PREF, prefObserver), { once: true });
   registerActor()
     .then(() => {
       attachToOpenPages();

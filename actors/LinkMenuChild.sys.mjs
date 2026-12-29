@@ -1,16 +1,18 @@
 /* Link Menu - page side (runs inside the web page's process).
  *
- * Watches for "middle mouse button pressed and HELD on a link". After the hold
- * time it tells the browser window (LinkMenuParent) to show the menu, and it
- * blocks the normal "open link in new tab" that a middle click would do.
- * A quick middle click (shorter than the hold time) is left completely alone.
+ * Watches for "the trigger button pressed and HELD on a link" (middle button by
+ * default, configurable). After the hold time it tells the browser window
+ * (LinkMenuParent) to show the menu, and it blocks what the click would normally
+ * do. A quick click (shorter than the hold time) is left completely alone.
  */
 
 const HTML_NS = "http://www.w3.org/1999/xhtml";
 const SVG_NS = "http://www.w3.org/2000/svg";
 const ALLOWED_SCHEMES = new Set(["http:", "https:", "ftp:", "file:"]);
 const MOVE_CANCEL_PX = 14; // moving further than this before the hold time ends cancels the menu
-const PRESS_EVENTS = ["mousemove", "mouseup", "auxclick", "click", "dragstart", "contextmenu", "pagehide"];
+const PRESS_EVENTS = [
+  "mousemove", "mouseup", "auxclick", "click", "dragstart", "selectstart", "contextmenu", "pagehide",
+];
 
 export class ZenLinkMenuChild extends JSWindowActorChild {
   _press = null;
@@ -47,7 +49,16 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
           this._onClick(event);
           break;
         case "dragstart":
+          // Once the menu is open, moving with the left button must not drag the link.
+          if (this._press && this._press.opened) event.preventDefault();
+          else this._end();
+          break;
+        case "selectstart":
+          if (this._press && this._press.opened && !this._press.done) event.preventDefault();
+          break;
         case "contextmenu":
+          this._onContextMenu(event);
+          break;
         case "pagehide":
           if (this._press && !this._press.opened) this._end();
           break;
@@ -60,7 +71,11 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
 
   receiveMessage(msg) {
     if (msg.name === "LinkMenu:Done") {
-      this._end();
+      const press = this._press;
+      // Menu closed (Esc, for example) with the button still down: keep blocking,
+      // or letting go would follow the link. The release cleans this up.
+      if (press && press.opened && !press.released) press.done = true;
+      else this._end();
     }
     return undefined;
   }
@@ -85,26 +100,19 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
       // A leftover from an earlier press that never finished.
       this._end();
     }
-    if (
-      event.button !== 1 ||
-      !event.isTrusted ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.metaKey
-    ) {
-      return;
-    }
+    // Which button and modifiers count is a setting, checked in _arm.
+    if (event.button > 2 || !event.isTrusted) return;
     const win = this.contentWindow;
     if (!win) return;
 
     const info = this._linkInfo(event);
-    console.log("[ZenLinkMenu] middle press: " + (info ? info.url : "not on a supported link"));
     if (!info) return;
 
     const press = {
       id: ++this._seq,
       info,
+      button: event.button,
+      mods: { ctrl: event.ctrlKey, alt: event.altKey, shift: event.shiftKey, meta: event.metaKey },
       downX: event.clientX,
       downY: event.clientY,
       last: this._point(event),
@@ -134,6 +142,15 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
       this._end();
       return;
     }
+    const trigger = cfg.trigger;
+    if (
+      !trigger ||
+      trigger.button !== press.button ||
+      Object.keys(press.mods).some((k) => press.mods[k] !== trigger[k])
+    ) {
+      this._end(); // some other kind of click: not ours
+      return;
+    }
     const win = this.contentWindow;
     if (!win) {
       this._end();
@@ -150,6 +167,7 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
     const { info } = press;
     console.log("[ZenLinkMenu] hold reached, asking the window to show the menu");
     this.sendAsyncMessage("LinkMenu:Open", {
+      button: press.button,
       url: info.url,
       title: info.title,
       rect: info.rect,
@@ -162,7 +180,7 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
   /* ------------------------------------------------------------- mouse move */
   _onMove(event) {
     const press = this._press;
-    if (!press || !event.isTrusted) return;
+    if (!press || press.done || !event.isTrusted) return;
     press.last = this._point(event);
     if (!press.opened) {
       if (Math.hypot(event.clientX - press.downX, event.clientY - press.downY) > MOVE_CANCEL_PX) {
@@ -178,15 +196,15 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
   /* --------------------------------------------------------------- mouse up */
   _onUp(event) {
     const press = this._press;
-    if (!press || event.button !== 1 || !event.isTrusted) return;
+    if (!press || event.button !== press.button || !event.isTrusted) return;
     if (!press.opened) {
-      // A quick middle click: do nothing, Firefox opens the link as usual.
+      // A quick click: do nothing, Firefox handles it as usual.
       this._end();
       return;
     }
     press.released = true;
     press.last = this._point(event);
-    this.sendAsyncMessage("LinkMenu:Up", { pt: press.last });
+    if (!press.done) this.sendAsyncMessage("LinkMenu:Up", { pt: press.last });
     // The browser fires "auxclick" right after "mouseup"; clean up shortly after.
     const win = this.contentWindow;
     if (win) {
@@ -199,9 +217,23 @@ export class ZenLinkMenuChild extends JSWindowActorChild {
   /* ------------------------------------------------------- (aux)click block */
   _onClick(event) {
     const press = this._press;
-    if (!press || !press.opened || event.button !== 1) return;
-    // Stops Firefox from also opening the link in a new tab.
+    if (!press || !press.opened || event.button !== press.button) return;
+    if (event.type === "click" && event.detail === 0) return; // keyboard activation
+    // Stops the link from also opening (and the page's own click handlers from running).
     event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+
+  _onContextMenu(event) {
+    const press = this._press;
+    if (!press) return;
+    if (press.button !== 2) {
+      if (!press.opened) this._end();
+      return;
+    }
+    // Right-button trigger: a held press replaces the context menu; a quick one
+    // is cleaned up by mouseup and keeps the normal menu.
+    if (press.opened) event.preventDefault();
   }
 
   /* ---------------------------------------------------------------- cleanup */
