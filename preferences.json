@@ -141,6 +141,29 @@
     "defaultValue": "release"
   },
   {
+    "property": "mod.zen_link_menu.tabs",
+    "label": "Show a menu when holding the trigger on a sidebar tab",
+    "type": "checkbox",
+    "defaultValue": true
+  },
+  {
+    "property": "mod.zen_link_menu.tabs_style",
+    "placeholder": false,
+    "label": "Tab menu style",
+    "type": "dropdown",
+    "options": [
+      {
+        "label": "List (next to the cursor)",
+        "value": "list"
+      },
+      {
+        "label": "Radial (circle around the cursor)",
+        "value": "radial"
+      }
+    ],
+    "defaultValue": "list"
+  },
+  {
     "property": "mod.zen_link_menu.hold",
     "label": "Hold time before the menu appears, in milliseconds (100 to 3000, default 300)",
     "type": "string",

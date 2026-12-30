@@ -78,6 +78,9 @@
       ["path", { d: "M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" }],
     ],
     bookmark: [["path", { d: "M6 4h12v17l-6-4-6 4z" }]],
+    t_unload: [["path", { d: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500z" }]],
+    t_pin: [["path", { d: "M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6" }]],
+    t_unpin: [["path", { d: "M9 4h6l-1 6 3 3v2H7v-2l3-3zM12 15v6M4 4l16 16" }]],
     space: [
       ["rect", { x: 4, y: 4, width: 7, height: 7, rx: 1.5 }],
       ["rect", { x: 13, y: 4, width: 7, height: 7, rx: 1.5 }],
@@ -98,7 +101,19 @@
     copy: { label: "Copy link" },
     bookmark: { label: "Bookmark link\u2026" },
     space: { label: "Open in another Space\u2026" },
+    // Tab menu (sidebar)
+    t_unload: { label: "Unload tab" },
+    t_space: { label: "Move to Space\u2026" },
+    t_bookmark: { label: "Bookmark tab\u2026" },
+    t_little: { label: "Turn into Little Zen" },
+    t_pin: { label: "Pin tab" },
+    t_unpin: { label: "Unpin tab" },
+    t_split: { label: "Split view with another tab\u2026" },
   };
+  ICONS.t_space = ICONS.space;
+  ICONS.t_bookmark = ICONS.bookmark;
+  ICONS.t_little = ICONS.little;
+  ICONS.t_split = ICONS.splitoth;
 
   /* ====================================================================
    * Helpers
@@ -176,7 +191,8 @@
   function syncContextMenuPref() {
     try {
       const p = Services.prefs;
-      const want = readPref(PREF + "enabled", true) && readTrigger().button === 2;
+      const on = readPref(PREF + "enabled", true) || readPref(PREF + "tabs", true);
+      const want = on && readTrigger().button === 2;
       if (want && !p.getBoolPref(CONTEXT_PREF, false)) {
         p.setBoolPref(CONTEXT_PREF, true);
         p.setBoolPref(CONTEXT_MARK, true);
@@ -195,8 +211,16 @@
     const css = `@-moz-document url-prefix("about:preferences"), url-prefix("about:settings") {
       .sineItemPreferenceCheckbox[id^="mod-zen_link_menu-trigger_"] {
         flex-direction: row-reverse !important;
-        justify-content: space-between !important;
+        justify-content: flex-start !important; /* reversed row: this packs to the right */
         margin-inline-end: 0 !important;
+      }
+      /* Sine's mod dialog does not apply "conditions" until a value changes, so
+         hide the custom rows from the dropdown's current value here as well. */
+      .sineItemPreferenceDialogContent:not(:has(#mod-zen_link_menu-trigger menulist[value="custom"]))
+        [id^="mod-zen_link_menu-trigger_"],
+      .sineItemPreferenceDialogContent:has(#mod-zen_link_menu-trigger_button menulist[value="right"])
+        #mod-zen_link_menu-trigger_shift {
+        display: none !important;
       }
     }`;
     try {
@@ -278,12 +302,7 @@
         return;
       }
       const p = this.toChrome(browser, data.pt);
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const px = clamp(p.x, 0, W);
-      const py = clamp(p.y, 0, H);
-
-      this.s = {
+      this._show(p, {
         actor,
         browser,
         url: data.url,
@@ -292,7 +311,51 @@
         principal: data.principal || null,
         referrerInfo: data.referrerInfo || null,
         ids,
-        style: readPref(PREF + "style", "radial") === "list" ? "list" : "radial",
+        style: readPref(PREF + "style", "radial"),
+        button: [0, 1, 2].includes(data.button) ? data.button : 1, // the trigger button
+      });
+    }
+
+    openTab(tab, x, y, button) {
+      if (this.s) this.close();
+      const url = tab.linkedBrowser?.currentURI?.spec || "";
+      const web = /^(https?|ftp|file):/.test(url);
+      // Essentials belong to every Space and can't be pinned, moved or split here.
+      const essential = tab.hasAttribute("zen-essential");
+      const ids = [
+        !tab.hasAttribute("pending") && "t_unload",
+        !essential && "t_space",
+        web && "t_bookmark",
+        web && "t_little",
+        !essential && (tab.pinned ? "t_unpin" : "t_pin"),
+        !essential && "t_split",
+      ].filter(Boolean);
+      if (!ids.length) return;
+      document.getElementById("tab-preview-panel")?.hidePopup?.();
+      this._show(
+        { x, y },
+        {
+          actor: { sendAsyncMessage() {} }, // no page-side helper involved
+          browser: null,
+          tab,
+          url,
+          title: tab.label || "",
+          ids,
+          style: readPref(PREF + "tabs_style", "list"),
+          button,
+        }
+      );
+    }
+
+    _show(p, info) {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const px = clamp(p.x, 0, W);
+      const py = clamp(p.y, 0, H);
+
+      this.s = {
+        ...info,
+        style: info.style === "list" ? "list" : "radial",
         select: readPref(PREF + "select", "release") === "click" ? "click" : "release",
         px,
         py,
@@ -303,7 +366,6 @@
         startY: py,
         moved: false,
         down: true,
-        button: [0, 1, 2].includes(data.button) ? data.button : 1, // the trigger button
         view: "menu",
         hot: null,
         lastUp: 0,
@@ -568,6 +630,7 @@
     snapshot() {
       const s = this.s;
       return {
+        tab: s.tab,
         url: s.url,
         title: s.title,
         rect: s.rect,
@@ -582,7 +645,7 @@
       const s = this.s;
       if (!s) return;
       const id = s.ids[i];
-      if (id === "splitoth" || id === "space") {
+      if (["splitoth", "space", "t_split", "t_space"].includes(id)) {
         this._showPicker(id);
         return;
       }
@@ -602,12 +665,12 @@
       let title = "";
       let empty = "";
       try {
-        if (id === "splitoth") {
+        if (id === "splitoth" || id === "t_split") {
           title = "Split view with\u2026";
           empty = "There are no other tabs to split with.";
-          rows = this._tabRows();
+          rows = this._tabRows(s.tab);
         } else {
-          title = "Open in Space\u2026";
+          title = s.tab ? "Move to Space\u2026" : "Open in Space\u2026";
           empty = "There are no other Spaces.";
           rows = await this._spaceRows();
         }
@@ -706,8 +769,9 @@
       this.close();
     }
 
-    _tabRows() {
-      const cur = gBrowser.selectedTab;
+    // forTab: the sidebar tab the menu was opened on, if any.
+    _tabRows(forTab) {
+      const cur = forTab || gBrowser.selectedTab;
       const all = Array.from(gBrowser.visibleTabs || gBrowser.tabs);
       const tabs = all.filter(
         (t) =>
@@ -715,7 +779,8 @@
           !t.closing &&
           !t.hidden &&
           !t.hasAttribute("zen-empty-tab") &&
-          !t.hasAttribute("zen-glance-tab")
+          !t.hasAttribute("zen-glance-tab") &&
+          !(forTab && t.hasAttribute("zen-essential"))
       );
       return tabs.map((tab) => {
         let src = "";
@@ -728,7 +793,7 @@
         return {
           label: (tab.label || tab.getAttribute("label") || "New Tab").slice(0, 120),
           iconEl,
-          pick: (snap) => this.splitWith(snap, tab),
+          pick: (snap) => (snap.tab ? this.splitTabPair(snap.tab, tab) : this.splitWith(snap, tab)),
         };
       });
     }
@@ -758,7 +823,7 @@
           return {
             label: String(ws.name || "Space").slice(0, 80),
             iconEl,
-            pick: (snap) => this.openInSpace(snap, ws),
+            pick: (snap) => (snap.tab ? this.moveTab(snap.tab, ws) : this.openInSpace(snap, ws)),
           };
         });
     }
@@ -774,7 +839,35 @@
     async run(id, snap) {
       try {
         const { principal, params } = this._common(snap);
+        const tab = snap.tab;
+        if (tab && (tab.closing || !tab.isConnected)) return;
         switch (id) {
+          case "t_unload":
+            await gBrowser.explicitUnloadTabs([tab]);
+            break;
+          case "t_pin":
+            gBrowser.pinTab(tab);
+            break;
+          case "t_unpin":
+            gBrowser.unpinTab(tab);
+            break;
+          case "t_little": {
+            const { ZenLittleWindow } = ChromeUtils.importESModule(
+              "resource:///modules/zen/littlewindow/ZenLittleWindow.sys.mjs"
+            );
+            const win = ZenLittleWindow.open({
+              openerWindow: window,
+              url: snap.url,
+              userContextId: tab.userContextId,
+            });
+            if (!win) {
+              this.toast("Little Zen is turned off in Zen's settings.");
+              return;
+            }
+            // Pinned tabs stay where they are; a normal tab moves into the new window.
+            if (!tab.pinned) gBrowser.removeTab(tab);
+            break;
+          }
           case "glance": {
             if (Services.prefs.getBoolPref("zen.glance.enabled", true) === false) {
               this.toast("Glance is turned off in Zen's settings.");
@@ -828,6 +921,7 @@
             Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(snap.url);
             this.toast("Link copied");
             break;
+          case "t_bookmark":
           case "bookmark":
             await PlacesUIUtils.showBookmarkDialog(
               {
@@ -864,6 +958,22 @@
         return;
       }
       sv.splitTabs([otherTab, newTab], undefined, 1);
+    }
+
+    splitTabPair(tab, other) {
+      const sv = window.gZenViewSplitter;
+      if (!sv || !sv.canSplit) {
+        this.toast("Split view isn't available here.");
+        return;
+      }
+      sv.splitTabs([tab, other], undefined, 0);
+    }
+
+    async moveTab(tab, ws) {
+      // Moving the tab you're looking at takes you with it, as Zen's own menu does.
+      if (tab === gBrowser.selectedTab) await window.gZenWorkspaces.changeTabWorkspace(ws.uuid, [tab]);
+      else await window.gZenWorkspaces.moveTabToWorkspace(tab, ws.uuid);
+      this.toast("Moved to " + (ws.name || "Space"));
     }
 
     async openInSpace(snap, ws) {
@@ -906,6 +1016,85 @@
         console.error("[ZenLinkMenu] toast failed:", e);
       }
     }
+  }
+
+  /* ====================================================================
+   * Press and hold on a sidebar tab (browser window only, no actor needed)
+   * ==================================================================== */
+  function watchTabs(menu) {
+    const EVENTS = ["mousemove", "mouseup", "click", "auxclick", "dragstart", "contextmenu"];
+    let press = null;
+
+    const block = (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    };
+    const end = () => {
+      if (!press) return;
+      clearTimeout(press.timer);
+      for (const type of EVENTS) window.removeEventListener(type, onEvent, true);
+      press = null;
+    };
+    function onEvent(e) {
+      const p = press;
+      if (!p) return;
+      switch (e.type) {
+        case "mousemove":
+          p.x = e.clientX;
+          p.y = e.clientY;
+          if (!p.opened && Math.hypot(p.x - p.downX, p.y - p.downY) > 14) end(); // a drag
+          break;
+        case "mouseup":
+          if (e.button !== p.button) break;
+          if (!p.opened) end(); // quick click: Zen handles it as usual
+          else setTimeout(() => press === p && end(), 80); // after the click events
+          break;
+        case "click":
+        case "auxclick":
+          if (p.opened && e.button === p.button) block(e); // e.g. middle click closing the tab
+          break;
+        case "dragstart":
+          if (p.opened) block(e);
+          else end();
+          break;
+        case "contextmenu":
+          if (p.opened) block(e);
+          else if (p.button !== 2) end();
+          break;
+      }
+    }
+
+    window.addEventListener(
+      "mousedown",
+      (e) => {
+        end(); // leftover from a release we never saw
+        if (menu.s || !e.isTrusted || !readPref(PREF + "tabs", true)) return;
+        const trigger = readTrigger();
+        if (
+          e.button !== trigger.button ||
+          e.ctrlKey !== trigger.ctrl ||
+          e.altKey !== trigger.alt ||
+          e.shiftKey !== trigger.shift ||
+          e.metaKey !== trigger.meta
+        ) {
+          return;
+        }
+        const tab = e.target.closest?.(".tabbrowser-tab");
+        if (!tab || tab.hasAttribute("zen-empty-tab") || tab.hasAttribute("zen-glance-tab")) return;
+        // Leave the tab's own buttons (close, reset, mute) alone.
+        if (e.target.closest(".tab-close-button, .tab-reset-button, .tab-reset-pin-button, .tab-audio-button")) return;
+
+        const p = { button: e.button, downX: e.clientX, downY: e.clientY, x: e.clientX, y: e.clientY, opened: false };
+        press = p;
+        for (const type of EVENTS) window.addEventListener(type, onEvent, true);
+        p.timer = setTimeout(() => {
+          if (press !== p || !tab.isConnected || tab.closing) return;
+          p.opened = true;
+          menu.openTab(tab, p.x, p.y, p.button);
+        }, menu.getConfig().hold);
+      },
+      true
+    );
   }
 
   /* ====================================================================
@@ -1081,6 +1270,7 @@
 
   window.gZenLinkMenu = new LinkMenu();
   styleSettingsPage();
+  watchTabs(window.gZenLinkMenu);
   syncContextMenuPref();
   const prefObserver = { observe: () => syncContextMenuPref() };
   Services.prefs.addObserver(PREF, prefObserver);

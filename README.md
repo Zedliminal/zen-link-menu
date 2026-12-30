@@ -39,6 +39,14 @@ A quick click still works the normal way. The menu only appears when you **hold*
 | Bookmark link… | Opens Zen's bookmark dialog for the link |
 | Open in another Space… | Shows a Space picker, then opens the link there without switching Spaces |
 
+## Tab menu
+
+Hold the same trigger on a tab in the sidebar to get: Unload tab, Move to Space, Bookmark tab, Turn into Little Zen, Pin/Unpin tab and Split view with another tab. It uses the List style by default, which fits better at the screen edge, and can be turned off in the settings.
+
+- Turn into Little Zen reloads the page in the new window. Normal tabs are closed afterwards; pinned tabs and Essentials stay.
+- Essentials only offer Unload, Bookmark and Little Zen.
+- With a left-click trigger, pressing a tab also selects it.
+
 ## Settings
 
 Open **Zen Settings → Sine → Link Menu → settings (gear)**:
